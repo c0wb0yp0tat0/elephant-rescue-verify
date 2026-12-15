@@ -21,15 +21,21 @@ the same results on GitHub's own runners that it produces on the rig?**
 
 ## Results
 
-| seat | tests | lean arm | receipt |
-|---|---|---|---|
-| `ubuntu-latest` | pass | pass | enforced |
-| `macos-latest` | pass | pass | enforced |
-| `windows-latest` | pass | **fails** | enforced |
+Run [49591952395](https://github.com/c0wb0yp0tat0/elephant-rescue-verify/actions/runs/49591952395)
+on commit `0dd0ac1`, with `check_receipt.py` enforcing (it exits non-zero unless the normalised
+receipt matches):
 
-The Windows seat fails at the lean-arm step; that failure is real and is being investigated on the
-rescue side, not worked around here. It is reported rather than hidden because the point of this
-harness is to find exactly this.
+| seat | three tests | `lean_arm.py` | receipt digest |
+|---|---|---|---|
+| `ubuntu-latest` | pass | pass | **pass — matched `9b4e1ca4…`** |
+| `macos-latest` | pass | pass | **pass — matched `9b4e1ca4…`** |
+| `windows-latest` | pass | **fails** | skipped (step 5 stops the job) |
+
+So: on two independent hosted POSIX seats the rescued kit reproduces the rig's published receipt
+exactly. The Windows seat passes the tests and fails at the lean-arm step — reported, not worked
+around. Cross-platform determinism was established separately by the WASI bench (Node WASI +
+wasmedge), which is the right place for that claim; this harness only needed to answer "is the
+rescued copy the right one", and on POSIX it answers yes.
 
 ## The expected receipt
 
