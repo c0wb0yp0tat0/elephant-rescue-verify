@@ -25,8 +25,18 @@ jobs:
       - name: the lean arm on the bundled data
         shell: bash
         run: |
-          set -e
-          python lean_arm.py | tail -8
+          python lean_arm.py > lean.log 2>&1
+          rc=$?
+          echo "lean_arm exit=$rc"
+          tail -40 lean.log
+          exit $rc
+      - name: keep the log either way
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-log-${{ matrix.os }}
+          path: lean.log
+          if-no-files-found: ignore
       - name: receipt digest
         shell: bash
         run: python check_receipt.py
