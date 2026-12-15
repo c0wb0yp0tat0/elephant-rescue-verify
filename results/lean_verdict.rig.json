@@ -1,0 +1,84 @@
+{
+  "gate_letter": {
+    "window": "FAIL",
+    "restored": "FAIL",
+    "latch": "FAIL",
+    "lean": "FAIL"
+  },
+  "worst_case_min_pp": {
+    "window": {
+      "4": -20.4,
+      "5": -18.0,
+      "6": -17.0,
+      "7": -16.0,
+      "8": -15.6
+    },
+    "restored": {
+      "4": -20.4,
+      "5": -18.0,
+      "6": -17.0,
+      "7": -16.0,
+      "8": -15.6
+    },
+    "latch": {
+      "4": -20.4,
+      "5": -18.0,
+      "6": -17.0,
+      "7": -16.0,
+      "8": -15.6
+    },
+    "lean": {
+      "4": -20.4,
+      "5": -18.0,
+      "6": -17.0,
+      "7": -16.0,
+      "8": -15.6
+    }
+  },
+  "per_run": {
+    "window": 0,
+    "restored": 16,
+    "latch": 20,
+    "lean": 24
+  },
+  "falsifier": {
+    "window": {
+      "effective_fidelity": 0.0,
+      "verdict": "FAIL"
+    },
+    "restored": {
+      "effective_fidelity": 0.818,
+      "verdict": "FAIL"
+    },
+    "latch": {
+      "effective_fidelity": 0.9216,
+      "verdict": "PASS"
+    },
+    "lean": {
+      "effective_fidelity": 0.9446,
+      "verdict": "PASS"
+    }
+  },
+  "discriminator": {
+    "window": {
+      "early_pp": -2.6,
+      "late_pp": -2.47,
+      "trend": "improving"
+    },
+    "restored": {
+      "early_pp": 35.0,
+      "late_pp": 67.93,
+      "trend": "improving"
+    },
+    "latch": {
+      "early_pp": 78.6,
+      "late_pp": 75.93,
+      "trend": "degrading"
+    },
+    "lean": {
+      "early_pp": 80.6,
+      "late_pp": 81.27,
+      "trend": "improving"
+    }
+  }
+}

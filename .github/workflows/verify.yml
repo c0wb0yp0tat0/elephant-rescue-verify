@@ -1,0 +1,32 @@
+name: verify-lean-kit
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  seat:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the three instrument tests
+        shell: bash
+        run: |
+          set -e
+          python test_kernel_latch.py | tail -2
+          python test_kernel_unify.py | tail -2
+          python test_hybrid.py | tail -2
+      - name: the lean arm on the bundled data
+        shell: bash
+        run: |
+          set -e
+          python lean_arm.py | tail -8
+      - name: receipt digest
+        shell: bash
+        run: python check_receipt.py
