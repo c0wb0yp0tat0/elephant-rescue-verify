@@ -1,0 +1,55 @@
+name: board-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  board:
+    name: board / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            py: python3
+          - os: ubuntu-24.04-arm
+            py: python3
+          - os: windows-2025
+            py: python
+          - os: macos-15
+            py: python3
+    steps:
+      - name: fetch the two trees
+        shell: bash
+        run: |
+          set -e
+          curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
+          curl -sL -o comb.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          mkdir -p base comb
+          tar xzf base.tgz -C base --strip-components=1
+          tar xzf comb.tgz -C comb --strip-components=1
+          test -f base/proto/fams/index.py
+          test -f comb/proto/fams/index.py
+      - name: board.py (issue #43, verbatim)
+        shell: bash
+        run: |
+          echo 'IiIiU2hvcnQgc3RhbmRhbG9uZSBGQU1TIHNwb3QgY2hlY2suIFJ1biB3aXRoIFB5dGhvbiAtSUIgYW5kIHBvaW50IGF0IG9uZSBleGlzdGluZyBzb3VyY2UgdHJlZS4iIiIKaW1wb3J0IGFyZ3BhcnNlCmltcG9ydCBqc29uCmltcG9ydCBwbGF0Zm9ybQppbXBvcnQgc3FsaXRlMwppbXBvcnQgc3RhdGlzdGljcwppbXBvcnQgc3RydWN0CmltcG9ydCBzeXMKaW1wb3J0IHRlbXBmaWxlCmltcG9ydCB0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKcGFyc2VyID0gYXJncGFyc2UuQXJndW1lbnRQYXJzZXIoKQpwYXJzZXIuYWRkX2FyZ3VtZW50KCd0cmVlJywgdHlwZT1QYXRoKQpwYXJzZXIuYWRkX2FyZ3VtZW50KCctLXNjcmF0Y2gnLHR5cGU9UGF0aCxkZWZhdWx0PU5vbmUpCmFyZ3MgPSBwYXJzZXIucGFyc2VfYXJncygpCnJvb3QgPSBhcmdzLnRyZWUucmVzb2x2ZSgpCmFzc2VydCBfX2RlYnVnX18gYW5kIChyb290IC8gJ3Byb3RvL2ZhbXMvaW5kZXgucHknKS5pc19maWxlKCkKc3lzLnBhdGguaW5zZXJ0KDAsIHN0cihyb290IC8gJ3Byb3RvJykpCmZyb20gZmFtcy5hdXRob3JpdHkgaW1wb3J0IFRvbWJzdG9uZXMKZnJvbSBmYW1zLmd1YXJkIGltcG9ydCBQcmVBY3Rpb25HdWFyZApmcm9tIGZhbXMuaW5kZXggaW1wb3J0IEZhaWx1cmVJbmRleAppbXBvcnQgZmFtcy5pbmRleAphc3NlcnQgUGF0aChmYW1zLmluZGV4Ll9fZmlsZV9fKS5yZXNvbHZlKCkuaXNfcmVsYXRpdmVfdG8ocm9vdCkKCmNsYXNzIE1ldGVyKFRvbWJzdG9uZXMpOgogICAgY2FsbHMgPSAwCiAgICBwYXJzZWQgPSAwCiAgICBkZWYgcm93cyhzZWxmKToKICAgICAgICByZXN1bHQgPSBzdXBlcigpLnJvd3MoKQogICAgICAgIHNlbGYuY2FsbHMgKz0gMQogICAgICAgIHNlbGYucGFyc2VkICs9IGxlbihyZXN1bHQpCiAgICAgICAgcmV0dXJuIHJlc3VsdAoKZGVmIG1lZGlhbl9tcyhjYWxsLCByZXBlYXRzLCBsb29wcyk6CiAgICBmaXJzdCA9IGNhbGwoKQogICAgdGltZXMgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2UocmVwZWF0cyk6CiAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UobG9vcHMpOgogICAgICAgICAgICBnb3QgPSBjYWxsKCkKICAgICAgICB0aW1lcy5hcHBlbmQoKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSBzdGFydCkgLyAxZTYgLyBsb29wcykKICAgICAgICBhc3NlcnQgZ290ID09IGZpcnN0CiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWRpYW4odGltZXMpCgpvdXQgPSBkaWN0KG1hY2hpbmU9cGxhdGZvcm0ubWFjaGluZSgpLCBweXRob249cGxhdGZvcm0ucHl0aG9uX3ZlcnNpb24oKSwgYml0cz04KnN0cnVjdC5jYWxjc2l6ZSgnUCcpLCBzcWxpdGU9c3FsaXRlMy5zcWxpdGVfdmVyc2lvbikKd2l0aCB0ZW1wZmlsZS5UZW1wb3JhcnlEaXJlY3RvcnkoZGlyPWFyZ3Muc2NyYXRjaCkgYXMgdGVtcDoKICAgIHRvbWJzID0gVG9tYnN0b25lcyhQYXRoKHRlbXApIC8gJ3JlY29yZHMnKQogICAgaW5kZXggPSBGYWlsdXJlSW5kZXgoKQogICAgZm9yIGkgaW4gcmFuZ2UoMjU5KToKICAgICAgICBpbmRleC5hZGQoZidwYXJzZXIgY29kZXtpfScsICdmaXgnLCAnb3duZXInLCBmJ3J7aX0nKQogICAgICAgIGlmIGkgPCAyNTY6CiAgICAgICAgICAgIHRvbWJzLnJldm9rZShmJ3J7aX0nLCAndGVzdCcsICdvZmZsaW5lJykKICAgIGcgPSBQcmVBY3Rpb25HdWFyZChpbmRleCx0b21icykKICAgIG91dFsnZ3VhcmRfbXMnXSA9IG1lZGlhbl9tcyhsYW1iZGE6IGcuY2hlY2soJ3BhcnNlcicpLCAzLCAxKQogICAgbWV0ZXIgPSBNZXRlcih0b21icy5wYXRoKQogICAgcmVzdWx0ID0gUHJlQWN0aW9uR3VhcmQoaW5kZXgsbWV0ZXIpLmNoZWNrKCdwYXJzZXInKQogICAgYXNzZXJ0IHJlc3VsdC5hY3Rpb24gPT0gJ3dhcm4nIGFuZCBbclsncmVmJ10gZm9yIHIgaW4gcmVzdWx0Lm1hdGNoZXNdID09IFsncjI1NicsJ3IyNTcnLCdyMjU4J10KICAgIG91dC51cGRhdGUocmVhZHM9bWV0ZXIuY2FsbHMscGFyc2VkPW1ldGVyLnBhcnNlZCkKICAgIHRvbWJzLnJldm9rZSgncjI1NicsJ25ldycsJ3Rlc3QnKQogICAgYXNzZXJ0IGcuY2hlY2soJ3BhcnNlcicsJ3IyNTYnKS5hY3Rpb24gPT0gJ2Jsb2NrJwogICAgaW5kZXguZGIuY2xvc2UoKQpmb3Igc2l6ZSBpbiAoNjQsMTAyNCw4MDAwKToKICAgIGluZGV4ID0gRmFpbHVyZUluZGV4KCkKICAgIGZvciBpIGluIHJhbmdlKHNpemUpOgogICAgICAgIGluZGV4LmFkZChmJ3BhcnNlciBjb21tb24gZmFpbHVyZSBjb2Rle2l9JywnZml4Jywnb3duZXInLGYncXtpfScpCiAgICBrZXkgPSBmJ3BhcnNlciBjb21tb24gZmFpbHVyZSBjb2Rle3NpemUtMX0nCiAgICBhc3NlcnQgW3JbJ3JlZiddIGZvciByIGluIGluZGV4Lmxvb2t1cChrZXkpXSA9PSBbZidxe3NpemUtMX0nXQogICAgb3V0W2YnaGl0e3NpemV9X21zJ10gPSBtZWRpYW5fbXMobGFtYmRhOiBpbmRleC5sb29rdXAoa2V5KSw3LDEwIGlmIHNpemU+NjQgZWxzZSA1MCkKICAgIGFzc2VydCBub3QgaW5kZXgubG9va3VwKCdhYnNlbnQgbWFya2VyJykKICAgIG91dFtmJ21pc3N7c2l6ZX1fbXMnXSA9IG1lZGlhbl9tcyhsYW1iZGE6IGluZGV4Lmxvb2t1cCgnYWJzZW50IG1hcmtlcicpLDcsMTAgaWYgc2l6ZT42NCBlbHNlIDUwKQogICAgaW5kZXguZGIuY2xvc2UoKQpwcmludChqc29uLmR1bXBzKG91dCxzb3J0X2tleXM9VHJ1ZSkpCg==' | base64 -d > board.py
+          wc -c board.py
+      - name: both orders
+        shell: bash
+        run: |
+          set -e
+          mkdir -p scratch
+          { echo "order1_base"; ${{ matrix.py }} -IB board.py base --scratch scratch;
+            echo "order1_comb"; ${{ matrix.py }} -IB board.py comb --scratch scratch;
+            echo "order2_comb"; ${{ matrix.py }} -IB board.py comb --scratch scratch;
+            echo "order2_base"; ${{ matrix.py }} -IB board.py base --scratch scratch; } | tee board-results.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board-${{ strategy.job-index }}
+          path: board-results.txt
